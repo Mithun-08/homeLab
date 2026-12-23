@@ -1,5 +1,7 @@
 # Nimbus (HomeServer)
 
+**20+ self-hosted services on a 16GB Intel N150 mini PC, behind Indian CGNAT, with no ports forwarded.**
+
 I first started self-hosting hoping to get an ad blocker on my home 
 Wi-Fi to block YouTube ads on the TV — but after digging in, I found 
 that my ISP (Airtel) locks the router settings to prevent me from 
@@ -22,6 +24,32 @@ I've been doing this since December 2025.
 - [Buy Link(ForIndia)](https://nationalpc.in/pre-built-mini-pc/asus-nuc14-essential-kit-nuc14mnk-b-n150-processor-16gb-ddr5-laptop-ram-128gb-m-2-nvme-ssd-windows-11pro)
 
 <img width="1920" height="1200" alt="image" src="https://github.com/user-attachments/assets/207c2269-2665-4e03-b9be-e9143c3537b3" />
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    user([Me, anywhere]) -->|HTTPS| cf[Cloudflare]
+    cf <-->|outbound-only tunnel| cfd[cloudflared]
+
+    subgraph nimbus[Nimbus - Ubuntu Server + Docker]
+        cfd --> cloud[Nextcloud + OnlyOffice]
+        cfd --> photos[Immich]
+        cfd --> media[Jellyfin + arr stack]
+        cfd --> other[Other services]
+        seanime[Seanime] --> vpn[ProtonVPN container]
+        kuma[Uptime Kuma] -.->|monitors| other
+        kuma -->|alerts| postfix[Postfix]
+        watchtower[Watchtower] -->|update reports| gotify[Gotify]
+    end
+
+    vpn --> internet([Internet])
+    cloud --> hdd[(HDD)]
+    photos --> hdd
+    media --> hdd
+```
 
 ---
 
@@ -140,3 +168,6 @@ and save files directly in the browser — no hassle.
 
 ---
 
+## License
+
+[MIT](LICENSE)
