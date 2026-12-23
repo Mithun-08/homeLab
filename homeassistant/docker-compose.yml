@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   homeassistant:
     container_name: homeassistant
@@ -7,11 +5,12 @@ services:
     volumes:
       - ./config:/config
       - /etc/localtime:/etc/localtime:ro
-      - /run/dbus:/run/dbus:ro
+      - /run/dbus:/run/dbus:ro # Host Bluetooth
     restart: unless-stopped
-    privileged: true
-    network_mode: host
+    privileged: true   # Access to USB/Bluetooth hardware
+    network_mode: host # Needed for device discovery (mDNS/SSDP)
 
+  # Browser editor for the Home Assistant config
   vscode:
     container_name: vscode
     image: codercom/code-server:latest
@@ -21,12 +20,14 @@ services:
       - ./vscode-data:/home/coder/.local/share/code-server
     ports:
       - "8443:8080"
+    # No login: keep this on the LAN or behind an authenticating proxy, never public
     command: code-server --auth none --disable-telemetry /home/coder/project/config
     restart: unless-stopped
     networks:
-      - default      # Keeps its internal database connection
-      - kuma_network # To monitor through uptime-kuma
+      - default
+      - kuma_network # Lets Uptime Kuma reach this container by name
 
+  # Only needed for ESP32/ESP8266 boards
   esphome:
     container_name: esphome
     image: esphome/esphome
@@ -38,4 +39,4 @@ services:
 
 networks:
   kuma_network:
-    external: true
+    external: true # Created by uptime-kuma/ - start that stack first

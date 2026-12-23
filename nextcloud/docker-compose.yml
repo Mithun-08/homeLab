@@ -7,7 +7,7 @@ services:
     environment:
       - POSTGRES_DB=nextcloud
       - POSTGRES_USER=nextcloud
-      - POSTGRES_PASSWORD=your_password
+      - POSTGRES_PASSWORD=${NEXTCLOUD_DB_PASSWORD}
 
   redis:
     image: redis:alpine
@@ -16,7 +16,14 @@ services:
   app:
     image: nextcloud:latest
     container_name: nextcloud
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # Reach services on the host, e.g. OnlyOffice
     restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 4G
     ports:
       - 8080:80
     depends_on:
@@ -24,19 +31,20 @@ services:
       - redis
     volumes:
       - nextcloud_config:/var/www/html
-      - /mnt/data/nextcloud:/var/www/html/data
+      - /mnt/data/nextcloud:/var/www/html/data # User files on the HDD
     environment:
       - POSTGRES_HOST=db
       - POSTGRES_DB=nextcloud
       - POSTGRES_USER=nextcloud
-      - POSTGRES_PASSWORD=your_password(same as above)
+      - POSTGRES_PASSWORD=${NEXTCLOUD_DB_PASSWORD}
       - REDIS_HOST=redis
-      - NEXTCLOUD_TRUSTED_DOMAINS=localhost your_local_ip cloud.yourdomain.com
+      - NEXTCLOUD_TRUSTED_DOMAINS=${NEXTCLOUD_TRUSTED_DOMAINS}
+      # Private ranges the reverse proxy (Cloudflare Tunnel) may connect from
       - TRUSTED_PROXIES=172.16.0.0/12 192.168.0.0/16 10.0.0.0/8
       - NC_default_phone_region=IN
     networks:
-      - default      # Keeps its internal database connection
-      - kuma_network # To monitor through uptime-kuma
+      - default      # Reaches db and redis
+      - kuma_network # Lets Uptime Kuma reach this container by name
 
 volumes:
   nextcloud_config:
@@ -44,4 +52,4 @@ volumes:
 
 networks:
   kuma_network:
-    external: true
+    external: true # Created by uptime-kuma/ - start that stack first

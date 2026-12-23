@@ -1,0 +1,33 @@
+services:
+  couchdb:
+    image: couchdb:latest
+    container_name: couchdb-for-ols
+    environment:
+      - COUCHDB_USER=${user}
+      - COUCHDB_PASSWORD=${passwd}
+    volumes:
+      - ./couchdb-data:/opt/couchdb/data
+      - ./couchdb-etc:/opt/couchdb/etc/local.d # See couchdb-etc/docker.ini.example
+    ports:
+      - 5984:5984
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      - "com.centurylinklabs.watchtower.enable=false" # Update manually: protects vault data
+    networks:
+      - obsidian-network
+      - kuma_network # Lets Uptime Kuma reach this container by name
+
+volumes: # Unused: data lives in the bind mounts above
+  couchdb-data:
+  couchdb-config:
+
+networks:
+  obsidian-network:
+    driver: bridge
+  kuma_network:
+    external: true # Created by uptime-kuma/ - start that stack first

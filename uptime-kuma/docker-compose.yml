@@ -1,20 +1,18 @@
-version: "3.8"
-
 services:
   uptime-kuma:
     image: louislam/uptime-kuma:latest
     container_name: uptime-kuma
     restart: unless-stopped
     ports:
-      - "8585:3001"  # This maps the container port "3001" to the host port "3001"
+      - "8585:3001"
     volumes:
-      - ./uptime-kuma-data:/app/data  # Configuring persistent storage
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./uptime-kuma-data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock:ro # Allows container-status monitors
     environment:
-      - TZ=Asia/Kolkata  # Set the timezone (change to your preferred local timezone so monitoring times are the same)
-      - UMASK=0022  # Set your file permissions manually
+      - TZ=Asia/Kolkata
+      - UMASK=0022
     networks:
-      - kuma_network  # add your own custom network config
+      - kuma_network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001"]
       interval: 30s
@@ -27,9 +25,10 @@ services:
         max-size: "10m"
         max-file: "3"
     extra_hosts:
-       - "postfix-host:host-gateway"
+      - "postfix-host:host-gateway" # Send mail alerts through Postfix on the host
 
 networks:
+  # Shared network: other stacks join it as "external" so they can be monitored
   kuma_network:
     name: kuma_network
     driver: bridge

@@ -1,0 +1,16 @@
+services:
+  seanime:
+    image: umagistr/seanime:latest@sha256:7000cd9f6ffae84dc6cbbe7dd64aaf5346473550cf204d06dce4814cb9e1b0a8
+    container_name: seanime
+    restart: unless-stopped
+    environment:
+      - TZ=Asia/Kolkata
+      - SEANIME_SERVER_LOCAL_ORIGIN=true
+      - SEANIME_SERVER_HOST=0.0.0.0
+      - SEANIME_SERVER_PASSWORD=${SEANIME_SERVER_PASSWORD}
+    volumes:
+      - ./config:/root/.config/Seanime
+      - /mnt/data/jellyfin:/data # Same library path as the servarr stack
+    # All traffic goes through the VPN container, so servarr/ must be running first.
+    # Ports cannot be published here; they would have to be published on protonvpn.
+    network_mode: "container:protonvpn"

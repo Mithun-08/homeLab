@@ -1,0 +1,13 @@
+services:
+  epg-grabber:
+    image: ghcr.io/iptv-org/epg:master
+    container_name: epg-grabber
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./channels.xml:/epg/public/channels.xml # Channels to fetch guide data for
+    environment:
+      - CRON_SCHEDULE=0 */12 * * * # Every 12 hours
+      - RUN_AT_STARTUP=true
+      - DAYS=2o

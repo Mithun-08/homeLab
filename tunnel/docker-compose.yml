@@ -3,12 +3,14 @@ services:
     image: cloudflare/cloudflared:latest
     container_name: cloudflare-tunnel
     restart: unless-stopped
+    network_mode: host # Tunnel routes can target services as localhost:<port>
     command:
       - tunnel
       - --no-autoupdate
       - run
       - --token
-      - ${TUNNEL_TOKEN} 
+      - ${TUNNEL_TOKEN}
+      - --protocol=http2 # TCP instead of the default QUIC (UDP)
     environment:
       - TUNNEL_TRANSPORT_PROTOCOL=http2
-      - TUNNEL_EDGE_IP_VERSION=4
+      - TUNNEL_EDGE_IP_VERSION=4 # Connect to Cloudflare over IPv4 only

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channels>
+  <channel site="jiotv.com" lang="ta" xmltv_id="SunTV.in" site_id="144">Sun TV</channel>
+  <channel site="jiotv.com" lang="ta" xmltv_id="KTV.in" site_id="145">KTV</channel>
+  <channel site="jiotv.com" lang="ta" xmltv_id="StarVijay.in" site_id="147">Star Vijay</channel>
+  <channel site="jiotv.com" lang="ta" xmltv_id="ZeeTamil.in" site_id="153">Zee Tamil</channel>
+  <channel site="jiotv.com" lang="ta" xmltv_id="SunMusic.in" site_id="155">Sun Music</channel>
+</channels>

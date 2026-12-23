@@ -1,16 +1,14 @@
-version: "2.4"
-
 services:
-
   wordle:
     image: imithun/wordle:latest
     container_name: Wordle
+    restart: unless-stopped
     ports:
       - 4111:8080
     networks:
-      - default      # Keeps its internal database connection
-      - kuma_network # To monitor through uptime-kuma
+      - default
+      - kuma_network # Lets Uptime Kuma reach this container by name
 
 networks:
   kuma_network:
-    external: true
+    external: true # Created by uptime-kuma/ - start that stack first

@@ -1,0 +1,28 @@
+# Secrets
+.env
+*.env
+secrets.yaml
+*.key
+*.pem
+docker.ini
+
+# Runtime data
+*_data/
+*-data/
+*_logs/
+*.db
+*.log
+beszel/beszel_socket/
+gotify/data/
+homeassistant/config/*
+!homeassistant/config/configuration.yaml
+homeassistant/esphome-config/
+immich-app/postgres/
+portfolio/portfolio/
+seanime/config/
+servarr/*/
+!servarr/epg-grabber/
+
+# Editor leftovers
+*.bak
+*.save*

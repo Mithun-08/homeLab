@@ -1,0 +1,6 @@
+services:
+  resume:
+    image: imithun/resume:latest # Built by CI in github.com/Mithun-08/resume
+    restart: unless-stopped
+    ports:
+      - "8082:80"

@@ -31,8 +31,10 @@ I've been doing this since December 2025.
 |---|---|
 | **Nextcloud** | Self hosted Google Drive, without the 15GB limit |
 | **OnlyOffice** | Open, edit and save files in the browser — no downloading, editing and re-uploading |
-| **Jellyfin** | Self hosted OTT plartform, no quality cap |
+| **Jellyfin** | Self hosted OTT platform, no quality cap |
 | **arr Stack** | Automates content acquisition for Jellyfin |
+| **Dispatcharr + EPG grabber** | IPTV streams and TV guide data |
+| **Seanime** | Anime server, routed through the VPN container |
 | **Immich** | Google Photos replacement |
 | **Speedtest-tracker** | Monitor System's Network Speed |
 | **Pihole** | Ad Blocker |
@@ -47,13 +49,48 @@ I've been doing this since December 2025.
 | **Postfix** | Self-hosted mail server — emails me on failures, restarts or updates |
 | **[Wordle](https://wordly.mithn.in/)** | Forked and self-hosted with the cooldown removed |
 | **[BentoPDF](https://pdf.mithn.in/)** | PDF tools |
+| **Portfolio** / **Resume** | Personal sites, built from their own repos |
+
+---
+
+## Repository Layout
+
+One folder per stack, mirroring `~/server` on the machine.
+
+```
+beszel/          gotify/          homeassistant/   immich-app/
+nextcloud/       obsidian-sync/   onlyoffice/      portainer/
+portfolio/       resume/          seanime/         servarr/
+tunnel/          uptime-kuma/     watchtower/      wordle/
+```
+
+- `bentoPDF/`, `monitoring/`, `pihole/` and `speedtest/` are kept for reference and are not in `~/server` right now
+- `servarr/` holds Jellyfin, the arr apps, Dispatcharr and the VPN container
+- `.env.example` lists the variables a stack needs
+- Databases, media, logs and app-generated config are not included
+
+### Running a stack
+
+```bash
+cd <stack>
+cp .env.example .env   # if the stack has one, then fill it in
+docker compose up -d
+```
+
+Start these first, as other stacks depend on them:
+
+1. `uptime-kuma` creates `kuma_network`, which most stacks join
+2. `servarr` runs the `protonvpn` container that `seanime` uses for networking
+
+For `obsidian-sync`, also copy `couchdb-etc/docker.ini.example` to `couchdb-etc/docker.ini`.
+Paths such as `/mnt/data`, `/dev/sda` and `/dev/dri` are specific to my hardware.
 
 ---
 
 ## Security & Maintenance
 
 - Zero open ports — all access goes through Cloudflare Tunnel
-- Sensitive config lives in `.env` files, never in compose files
+- Secrets are never committed: compose files here read them from `.env` files
 - Watchtower updates containers nightly at 4am
 - Weekly cron runs `apt update && upgrade` to keep system packages fresh
 - Server auto-restarts every 6 months via cron

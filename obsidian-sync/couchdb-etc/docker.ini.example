@@ -1,0 +1,21 @@
+; Settings needed by Obsidian LiveSync. Copy to docker.ini before the first start.
+; CouchDB then adds its own [admins] hash, uuid and auth secret: never commit docker.ini.
+[couchdb]
+max_document_size = 50000000
+
+[chttpd_auth]
+require_valid_user = true
+
+[chttpd]
+enable_cors = true
+max_http_request_size = 4294967296
+
+[cors]
+; The first two origins are the Obsidian desktop and mobile apps
+origins = app://obsidian.md,capacitor://localhost,https://couchdb.example.com,http://localhost
+credentials = true
+headers = accept, authorization, content-type, origin, referer
+methods = GET, PUT, POST, HEAD, DELETE
+
+[httpd]
+enable_cors = true

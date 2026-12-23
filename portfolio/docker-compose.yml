@@ -1,0 +1,8 @@
+services:
+  portfolio:
+    image: nginx:alpine
+    volumes:
+      - ./portfolio:/usr/share/nginx/html:ro # Clone of github.com/Mithun-08/portfolio
+    ports:
+      - "8089:80"
+    restart: unless-stopped

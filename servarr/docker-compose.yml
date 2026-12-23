@@ -42,6 +42,7 @@ services:
     networks:
       - servarrnetwork
 
+  # Solves Cloudflare challenges for Prowlarr indexers
   flaresolverr:
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
@@ -115,14 +116,13 @@ services:
       - "host.docker.internal:host-gateway"
     devices:
       - /dev/dri/renderD128:/dev/dri/renderD128
-      - /dev/dri/card0:/dev/dri/card0
     group_add:
-      - "993"
+      - "993" # Host "render" group, for GPU access. Check yours: getent group render
     environment:
       - PUID=${PUID}
       - PGID=${PGID}
       - TZ=${TZ}
-      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel
+      - DOCKER_MODS=linuxserver/mods:jellyfin-opencl-intel # OpenCL runtime for HDR tone mapping
     volumes:
       - ./jellyfin:/config
       - /mnt/data/jellyfin:/data
@@ -131,6 +131,7 @@ services:
     networks:
       - servarrnetwork
 
+  # Dispatcharr (IPTV/EPG manager): web app, background worker, database and queue
   dispatcharr-web:
     image: ghcr.io/dispatcharr/dispatcharr:latest
     container_name: dispatcharr-web
@@ -155,7 +156,7 @@ services:
       - POSTGRES_PORT=5432
       - POSTGRES_DB=dispatcharr
       - POSTGRES_USER=dispatch
-      - POSTGRES_PASSWORD=secret
+      - POSTGRES_PASSWORD=${DISPATCHARR_DB_PASSWORD}
       - REDIS_HOST=dispatcharr-redis
       - REDIS_PORT=6379
       - DISPATCHARR_LOG_LEVEL=info
@@ -186,7 +187,7 @@ services:
       - POSTGRES_PORT=5432
       - POSTGRES_DB=dispatcharr
       - POSTGRES_USER=dispatch
-      - POSTGRES_PASSWORD=secret
+      - POSTGRES_PASSWORD=${DISPATCHARR_DB_PASSWORD}
       - REDIS_HOST=dispatcharr-redis
       - REDIS_PORT=6379
       - DISPATCHARR_LOG_LEVEL=info
@@ -203,7 +204,7 @@ services:
     environment:
       - POSTGRES_DB=dispatcharr
       - POSTGRES_USER=dispatch
-      - POSTGRES_PASSWORD=secret
+      - POSTGRES_PASSWORD=${DISPATCHARR_DB_PASSWORD}
       - TZ=${TZ}
     volumes:
       - dispatcharr_postgres_data:/var/lib/postgresql/data
@@ -227,6 +228,7 @@ services:
     networks:
       - servarrnetwork
 
+  # VPN gateway (gluetun). Only containers that set network_mode: container:protonvpn use it (see seanime/)
   protonvpn:
     image: qmcgaw/gluetun
     container_name: protonvpn
@@ -240,13 +242,13 @@ services:
     environment:
       - VPN_SERVICE_PROVIDER=protonvpn
       - VPN_TYPE=openvpn
-      - FREE_ONLY=on
+      - FREE_ONLY=on # Proton free-tier servers only
       - SERVER_COUNTRIES=Japan
       - HEALTH_VPN_EXPECTED_STATUS=healthy
       - TZ=Asia/Kolkata
       - DNS_ADDRESS=1.1.1.1
-      - OPENVPN_MSSFIX=1280
-      - FIREWALL_OUTBOUND_SUBNETS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - OPENVPN_MSSFIX=1280 # Smaller packets, avoids stalls from MTU issues
+      - FIREWALL_OUTBOUND_SUBNETS=10.0.0.0/8,172.16.0.0/12,192.168.0.0/16 # Keep LAN/Docker reachable outside the tunnel
     env_file:
       - .env
     volumes:
