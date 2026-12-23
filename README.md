@@ -45,6 +45,14 @@ flowchart LR
         watchtower[Watchtower] -->|update reports| gotify[Gotify]
     end
 
+    subgraph vps[Oracle VPS - rootless Podman]
+        traefik[Traefik + CrowdSec] --> headscale[Headscale]
+    end
+
+    user -->|join tailnet| traefik
+    nimbus -->|join tailnet| traefik
+    user -.->|SSH over tailnet| nimbus
+
     vpn --> internet([Internet])
     cloud --> hdd[(HDD)]
     photos --> hdd
@@ -74,6 +82,7 @@ flowchart LR
 | **Watchtower** | Auto-updates all containers |
 | **Gotify** | Self-hosted push notifications |
 | **Cloudflared** | Cloudflare Tunnel — everything is HTTPS, zero open ports to escape CGNAT |
+| **[Headscale](vps/)** | Self-hosted Tailscale control server on an Oracle VPS, for private SSH access |
 | **Postfix** | Self-hosted mail server — emails me on failures, restarts or updates |
 | **[Wordle](https://wordly.mithn.in/)** | Forked and self-hosted with the cooldown removed |
 | **[BentoPDF](https://pdf.mithn.in/)** | PDF tools |
@@ -83,16 +92,18 @@ flowchart LR
 
 ## Repository Layout
 
-One folder per stack, mirroring `~/server` on the machine.
+One folder per stack, mirroring `~/server` on the machine. `vps/` is the exception: it runs on a separate Oracle VPS.
 
 ```
 beszel/          gotify/          homeassistant/   immich-app/
 nextcloud/       obsidian-sync/   onlyoffice/      portainer/
 portfolio/       resume/          seanime/         servarr/
 tunnel/          uptime-kuma/     watchtower/      wordle/
+vps/
 ```
 
 - `bentoPDF/`, `monitoring/`, `pihole/` and `speedtest/` are kept for reference and are not in `~/server` right now
+- `vps/` holds Headscale and its reverse proxy, run with Podman Quadlets instead of Docker Compose ([setup](vps/README.md))
 - `servarr/` holds Jellyfin, the arr apps, Dispatcharr and the VPN container
 - `.env.example` lists the variables a stack needs
 - Databases, media, logs and app-generated config are not included
@@ -117,7 +128,7 @@ Paths such as `/mnt/data`, `/dev/sda` and `/dev/dri` are specific to my hardware
 
 ## Security & Maintenance
 
-- Zero open ports — all access goes through Cloudflare Tunnel
+- Zero open ports at home — web apps go through Cloudflare Tunnel, SSH goes over the Headscale tailnet
 - Secrets are never committed: compose files here read them from `.env` files
 - Watchtower updates containers nightly at 4am
 - Weekly cron runs `apt update && upgrade` to keep system packages fresh
@@ -147,6 +158,9 @@ Having your own domain makes it much easier to publicly access and
 navigate your services. Without a domain you can still access services 
 from anywhere using Tailscale's Magic DNS, but the client device needs 
 to stay connected to the Tailscale network.
+
+I ended up using both: the domain for web apps, and a self-hosted 
+[Headscale](vps/) server for private SSH access.
 
 **Indian ISPs and CGNAT**
 Indian ISPs are behind CGNAT, meaning your router doesn't have its own 

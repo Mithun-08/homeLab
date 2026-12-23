@@ -5,6 +5,10 @@ secrets.yaml
 *.key
 *.pem
 docker.ini
+setup-secrets.sh
+oidc_client_secret
+le.json
+*.sqlite*
 
 # Runtime data
 *_data/

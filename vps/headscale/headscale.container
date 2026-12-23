@@ -1,0 +1,47 @@
+[Unit]
+PartOf=essential.target headscale.target
+Description=Headscale tailnet coordination server
+# VoidAuth is the OIDC provider; it is not part of this export.
+Requires=voidauth.service
+After=traefik.service voidauth.service
+
+[Container]
+Image=ghcr.io/juanfont/headscale:0.29.8
+ContainerName=headscale
+
+PodmanArgs=--init
+
+Network=traefik.network
+
+# STUN for the embedded DERP relay. HTTP is reached only through Traefik.
+PublishPort=3478:3478/udp
+
+Volume=%h/containers/headscale/config/headscale:/etc/headscale:ro,z,U
+Volume=%h/containers/headscale/lib/headscale:/var/lib/headscale:Z,U
+Volume=%h/containers/headscale/dns:/dns:ro,z
+Volume=%h/containers/headscale/private:/private:ro,z,U
+Volume=headscale-run.volume:/var/run/headscale
+
+Exec=serve
+
+Label=traefik.enable=true
+Label=traefik.docker.network=traefik_net
+Label=traefik.http.routers.headscale.rule=Host(`headscale.example.com`)
+Label=traefik.http.routers.headscale.entrypoints=websecure
+Label=traefik.http.services.headscale.loadbalancer.server.port=8080
+Label=me.tale.headplane.target=headscale
+Label=io.containers.autoupdate=registry
+
+HealthCmd=["headscale", "health"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=10m
+
+# The unit counts as started only once the health check passes.
+PodmanArgs=--sdnotify=healthy
+
+[Service]
+Restart=always
+RestartSec=30s
+TimeoutStartSec=10m

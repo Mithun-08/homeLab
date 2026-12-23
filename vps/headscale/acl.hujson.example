@@ -1,0 +1,15 @@
+// Every user-owned node can reach every other node on all ports. No tailnet SSH rules.
+{
+  "acls": [
+    {
+      "action": "accept",
+      "src": [
+        "autogroup:member"
+      ],
+      "dst": [
+        "*:*",
+        "autogroup:internet:*"
+      ]
+    }
+  ]
+}

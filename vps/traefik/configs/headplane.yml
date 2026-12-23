@@ -1,0 +1,16 @@
+http:
+  routers:
+    headplane-root:
+      rule: "Host(`headplane.example.com`) && Path(`/`)"
+      entryPoints:
+        - websecure
+      middlewares:
+        - headplane-root-to-admin
+      service: headplane@docker
+
+  middlewares:
+    headplane-root-to-admin:
+      redirectRegex:
+        regex: "^https://headplane\\.example\\.com/?$"
+        replacement: "https://headplane.example.com/admin"
+        permanent: false

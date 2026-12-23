@@ -1,0 +1,45 @@
+[Unit]
+PartOf=essential.target
+Description=Traefik reverse proxy container
+Requires=crowdsec.service
+After=crowdsec.service
+
+[Container]
+Image=docker.io/library/traefik:v3.7.9
+ContainerName=traefik
+NoNewPrivileges=true
+
+# Aliases let containers reach the public hostnames through Traefik without leaving the host.
+PodmanArgs=--init --network-alias voidauth.example.com --network-alias headscale.example.com --network-alias headplane.example.com
+
+Network=traefik.network
+Network=crowdsec.network
+
+PublishPort=80:80
+PublishPort=443:443
+
+Volume=%t/podman/podman.sock:/var/run/docker.sock:ro
+Volume=%h/containers/traefik/config/traefik/traefik.yml:/traefik.yml:ro,Z,U
+Volume=%h/containers/traefik/config/traefik/configs:/configs:ro,Z,U
+Volume=traefik-certs.volume:/certs
+Volume=traefik-logs.volume:/var/log/traefik
+
+Environment=TZ=Asia/Kolkata
+
+Secret=crowdsec-lapi-key,type=env,target=CROWDSEC_LAPI_KEY
+
+Label=traefik.enable=true
+Label=traefik.docker.network=traefik_net
+
+HealthCmd=["traefik", "healthcheck"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=10m
+
+PodmanArgs=--sdnotify=healthy
+
+[Service]
+Restart=always
+RestartSec=30s
+TimeoutStartSec=10m

@@ -1,0 +1,34 @@
+http:
+  routers:
+    http-catchall:
+      rule: "HostRegexp(`^.+$`)"
+      entryPoints:
+        - web
+      middlewares:
+        - https-redirect
+      service: noop@internal
+      priority: 1
+
+  middlewares:
+    https-redirect:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    hsts:
+      headers:
+        stsSeconds: 31536000
+        stsIncludeSubdomains: true
+        stsPreload: true
+
+    nosniff:
+      headers:
+        contentTypeNosniff: true
+
+    frame-options:
+      headers:
+        customFrameOptionsValue: SAMEORIGIN
+
+    referrer-policy:
+      headers:
+        referrerPolicy: "strict-origin-when-cross-origin"

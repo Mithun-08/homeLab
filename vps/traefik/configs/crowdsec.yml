@@ -1,0 +1,10 @@
+http:
+  middlewares:
+    crowdsec:
+      plugin:
+        crowdsec-bouncer:
+          enabled: true
+          logformat: json
+          crowdsecappsecenabled: false
+          # Read from the crowdsec-lapi-key Podman secret.
+          crowdseclapikey: '{{ env "CROWDSEC_LAPI_KEY" }}'

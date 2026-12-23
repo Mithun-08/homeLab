@@ -1,0 +1,31 @@
+[Unit]
+Description=CrowdSec container
+PartOf=traefik.service
+
+[Container]
+Image=docker.io/crowdsecurity/crowdsec:v1.7.8
+ContainerName=crowdsec
+
+PodmanArgs=--init
+
+Environment="COLLECTIONS=crowdsecurity/traefik"
+Environment=CUSTOM_HOSTNAME=crowdsec
+
+Network=crowdsec.network
+
+Volume=%h/containers/traefik/config/crowdsec:/etc/crowdsec:Z,U
+Volume=traefik-logs.volume:/var/log/traefik:ro
+Volume=%h/containers/traefik/data/crowdsec:/var/lib/crowdsec/data:Z,U
+
+HealthCmd=["cscli", "lapi", "status"]
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=5
+HealthStartPeriod=10m
+
+PodmanArgs=--sdnotify=healthy
+
+[Service]
+Restart=always
+RestartSec=30s
+TimeoutStartSec=10m

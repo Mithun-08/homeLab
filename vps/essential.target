@@ -1,0 +1,9 @@
+[Unit]
+Description=Essential services (traefik, voidauth, headscale)
+Wants=traefik.service
+Wants=voidauth.service
+Wants=headscale.service
+After=traefik.service voidauth.service headscale.service
+
+[Install]
+WantedBy=default.target
